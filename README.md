@@ -79,6 +79,8 @@ after editing `examples/sample/` with `python3 examples/build_sample.py`.
 Validate an EPUB against the plugin's reader contract with
 `python3 examples/validate_book.py path/to/book.epub`.
 
-Daily chart history starts when the plugin records daily outcomes. Earlier
-per-task totals are retained, but the existing data cannot reconstruct which
-past dates those outcomes occurred on.
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE). See
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) for the
+full license text.
