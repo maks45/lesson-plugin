@@ -1,0 +1,9 @@
+{
+  "sections": [
+    "week_title",
+    "legend",
+    "chart",
+    "week_navigation",
+    "task_list"
+  ]
+}

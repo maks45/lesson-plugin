@@ -1,0 +1,6 @@
+{
+  "messages": [
+    {"id": "task_failed", "type": "error", "title": "Wrong answer", "text": "Wrong answer"},
+    {"id": "task_done", "type": "info", "title": "Well done", "text": "Task completed."}
+  ]
+}

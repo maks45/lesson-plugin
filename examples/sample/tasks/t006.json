@@ -1,0 +1,16 @@
+{
+  "kind": "single_choice",
+  "content": [
+    {"type": "text", "role": "instruction", "text": "Pick the best description"},
+    {"type": "heading", "role": "question", "text": "boa constrictor"}
+  ],
+  "options": [
+    {"id": "a", "text": "A snake that swallows prey whole", "correct": true},
+    {"id": "b", "text": "A bird that flies at night", "correct": false},
+    {"id": "c", "text": "A fish that lives in deserts", "correct": false}
+  ],
+  "settings": {
+    "retry_count": 1,
+    "show_correct_answers": true
+  }
+}

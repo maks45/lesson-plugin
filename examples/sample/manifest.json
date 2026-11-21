@@ -1,0 +1,17 @@
+{
+  "format": "ilb",
+  "version": "3.0",
+  "title": "Interactive book sample",
+  "author": "Antoine de Saint-Exupéry",
+  "cover": "OEBPS/images/cover.jpg",
+  "retry_count": 2,
+  "chapters": [
+    {"id": "c001", "title": "Chapter 1", "file": "OEBPS/chapters/c001.xhtml"},
+    {"id": "c002", "title": "Chapter 2", "file": "OEBPS/chapters/c002.xhtml"}
+  ],
+  "tasks": [
+    {"id": "t004", "title": "Task 4 — Multi-select", "type": "json_task", "file": "OEBPS/lessons/tasks/t004.json"},
+    {"id": "t006", "title": "Task 6 — Single choice", "type": "json_task", "file": "OEBPS/lessons/tasks/t006.json"},
+    {"id": "t008", "title": "Task 8 — Match words", "type": "json_task", "file": "OEBPS/lessons/tasks/t008.json"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "matching",
+  "content": [
+    {"type": "text", "role": "instruction", "text": "Match each word to its translation"},
+    {"type": "heading", "role": "question", "text": "Word pairs"}
+  ],
+  "options": [
+    {"id": "w1", "text": "cat", "match": "1", "side": "left"},
+    {"id": "w2", "text": "dog", "match": "2", "side": "left"},
+    {"id": "w3", "text": "bird", "match": "3", "side": "left"},
+    {"id": "t1", "text": "perro", "match": "2", "side": "right"},
+    {"id": "t2", "text": "pájaro", "match": "3", "side": "right"},
+    {"id": "t3", "text": "gato", "match": "1", "side": "right"}
+  ],
+  "settings": {
+    "retry_count": 1,
+    "show_correct_answers": true
+  }
+}

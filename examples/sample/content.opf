@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="3.0">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="bookid">sample-epub-001</dc:identifier>
+    <dc:title>Interactive book sample</dc:title>
+    <dc:creator>Antoine de Saint-Exupéry</dc:creator>
+    <dc:language>en</dc:language>
+    <meta property="dcterms:modified">2026-01-01T00:00:00Z</meta>
+  </metadata>
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="css" href="style.css" media-type="text/css"/>
+    <item id="lessons-manifest" href="lessons/manifest.json" media-type="application/json"/>
+    <item id="lessons-metadata" href="lessons/metadata.json" media-type="application/json"/>
+    <item id="lessons-messages" href="lessons/messages.json" media-type="application/json"/>
+    <item id="lessons-strings" href="lessons/strings.json" media-type="application/json"/>
+    <item id="lessons-statistics" href="lessons/statistics.json" media-type="application/json"/>
+    <item id="lessons-styles" href="lessons/styles.json" media-type="application/json"/>
+    <item id="cover-img" href="images/cover.jpg" media-type="image/jpeg" properties="cover-image"/>
+    <item id="c001" href="chapters/c001.xhtml" media-type="application/xhtml+xml"/>
+    <item id="c002" href="chapters/c002.xhtml" media-type="application/xhtml+xml"/>
+    <item id="t004" href="lessons/tasks/t004.json" media-type="application/json"/>
+    <item id="t006" href="lessons/tasks/t006.json" media-type="application/json"/>
+    <item id="t008" href="lessons/tasks/t008.json" media-type="application/json"/>
+  </manifest>
+  <spine>
+    <itemref idref="c001"/>
+    <itemref idref="c002"/>
+  </spine>
+</package>

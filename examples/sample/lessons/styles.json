@@ -1,0 +1,18 @@
+{
+  "statistics": {
+    "title_font_size": 12,
+    "body_font_size": 16,
+    "small_font_size": 12,
+    "content_padding": 8,
+    "section_spacing": 8,
+    "chart_height": 300,
+    "axis_width": 100,
+    "bar_width_percent": 100,
+    "row_padding": 5,
+    "border_width": 1,
+    "legend_spacing": 8,
+    "hatch_width": 4,
+    "passed_pattern": "outline",
+    "failed_pattern": "hatched"
+  }
+}

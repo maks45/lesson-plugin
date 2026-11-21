@@ -1,0 +1,4 @@
+tasks/
+!examples/sample/tasks/
+!examples/sample/tasks/*.json
+*.epub

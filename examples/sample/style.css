@@ -1,0 +1,3 @@
+/* Book-specific style overrides.
+   Plugin-only controls (.ilb-btn) are hidden inline in the chapter HTML
+   (style="display:none") so any reader hides them; the plugin reveals them. */

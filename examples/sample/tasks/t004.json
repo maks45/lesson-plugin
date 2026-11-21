@@ -1,0 +1,17 @@
+{
+  "kind": "multiple_choice",
+  "content": [
+    {"type": "text", "role": "instruction", "text": "Select all words that are animals"},
+    {"type": "heading", "role": "question", "text": "Which are animals?"}
+  ],
+  "options": [
+    {"id": "a", "text": "cat", "correct": true},
+    {"id": "b", "text": "stone", "correct": false},
+    {"id": "c", "text": "dog", "correct": true},
+    {"id": "d", "text": "book", "correct": false}
+  ],
+  "settings": {
+    "retry_count": 1,
+    "show_correct_answers": true
+  }
+}
