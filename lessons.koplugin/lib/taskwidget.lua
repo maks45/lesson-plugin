@@ -20,6 +20,13 @@ local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local _ = require("gettext")
 local logger = require("logger")
 
+local function shuffle(list)
+    for i = #list, 2, -1 do
+        local j = math.random(i)
+        list[i], list[j] = list[j], list[i]
+    end
+end
+
 local Screen = Device.screen
 local TaskWidget = InputContainer:extend{}
 
@@ -71,7 +78,30 @@ function TaskWidget:init()
     self.match_source = nil
     local settings = self.data.settings or {}
     self.show_correct_answers = settings.show_correct_answers == true
-    self.options = self.data.options or {}
+    local options = {}
+    for _, option in ipairs(self.data.options or {}) do
+        table.insert(options, option)
+    end
+    math.randomseed(os.time() + math.floor((os.clock() or 0) * 1000))
+    if self.match_mode then
+        local left = {}
+        local right = {}
+        for _, option in ipairs(options) do
+            if option.side == "right" then
+                table.insert(right, option)
+            else
+                table.insert(left, option)
+            end
+        end
+        shuffle(left)
+        shuffle(right)
+        self.options = {}
+        for _, option in ipairs(left) do table.insert(self.options, option) end
+        for _, option in ipairs(right) do table.insert(self.options, option) end
+    else
+        shuffle(options)
+        self.options = options
+    end
     self.layout_logged = false
     self:rebuild()
 end
