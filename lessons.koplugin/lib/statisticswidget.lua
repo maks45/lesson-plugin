@@ -52,6 +52,7 @@ function BarSegment:paintTo(bb, x, y)
 end
 
 local function startOfWeek(timestamp)
+    -- @assume date: table
     local date = os.date("*t", timestamp or os.time())
     date.day = date.day - ((date.wday + 5) % 7)
     date.hour = 12
@@ -61,6 +62,7 @@ local function startOfWeek(timestamp)
 end
 
 local function shiftDate(timestamp, days)
+    -- @assume date: table
     local date = os.date("*t", timestamp)
     date.day = date.day + days
     date.hour = 12
@@ -90,8 +92,8 @@ end
 function StatisticsWidget:init()
     self.tasks = self.tasks or {}
     self.progress = self.progress or { passed = {}, failed = {} }
-    self.open_task = self.open_task or function() end
-    self.on_week_change = self.on_week_change or function() end
+    self.open_task = self.open_task or function(task_id) end
+    self.on_week_change = self.on_week_change or function(week_start) end
     self.week_start = startOfWeek(self.week_start)
     self.current_week_start = startOfWeek(os.time())
     self.statistics_config = self.statistics_config or { sections = DEFAULT_SECTIONS }
@@ -129,13 +131,15 @@ function StatisticsWidget:getWeekDays()
     local maximum = 0
     for index = 1, 7 do
         local timestamp = shiftDate(self.week_start, index - 1)
+        -- @assume date: table
         local date = os.date("%Y-%m-%d", timestamp)
         local passed, failed = self.progress:getDailyOutcomes(date)
         local total = passed + failed
         maximum = math.max(maximum, total)
         days[index] = {
             weekday = os.date("%a", timestamp),
-            date = os.date("%d %b", timestamp):gsub("^0", ""),
+            -- @assume date: string
+        date = os.date("%d %b", timestamp):gsub("^0", ""),
             passed = passed,
             failed = failed,
             total = total,
