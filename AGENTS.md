@@ -10,6 +10,8 @@ lessons for EPUB3 books).
 - Plugin id: folder name `lessons.koplugin` (KOReader discovers by folder).
 - Depends on KOReader modules: `docsettings`, `ui/uimanager`, `ui/widget/*`,
   `ffi/archiver`, `logger`, `gettext`.
+- Installers live in `installer/` and are native shell/PowerShell scripts with
+  no Python runtime.
 
 ## Structure
 
@@ -25,6 +27,15 @@ lessons-plugin/
 │       ├── statisticswidget.lua
 │       ├── taskwidget.lua
 │       └── progress.lua
+├── installer/
+│   ├── README.md
+│   ├── install-macos.sh
+│   ├── install-linux.sh
+│   ├── install-windows.ps1
+│   ├── install-windows.cmd
+│   ├── package.sh
+│   └── tests/
+│       └── smoke.sh
 ├── examples/
 │   ├── build_sample.py
 │   ├── validate_book.py
@@ -68,16 +79,28 @@ lessons-plugin/
 
 - Create a Markdown file for every new task in `tasks/`, using a short task name as the filename, such as `tasks/weekly-lesson-statistics.md`.
 - Put a `Status` field near the top of each task file. Use `TODO`, `IN_PROGRESS`, `DONE`, or `CANCELLED` and update it as the task progresses.
-- When a task is completed or cancelled, set its status to `DONE` or `CANCELLED` in that same file. Keep the file rather than deleting it.
+- When a task is completed or cancelled, set its status to `DONE` or `CANCELLED` in that same file. After successful implementation, delete the task file.
 - The `tasks/` directory is ignored by Git; task files are local planning records and are not staged with project files.
 
 ## Verification
 
 ```bash
 for f in lessons.koplugin/main.lua lessons.koplugin/lib/*.lua; do luac -p "$f" && echo "OK: $f"; done
+for f in installer/install-macos.sh installer/install-linux.sh installer/package.sh installer/tests/smoke.sh; do sh -n "$f" && echo "OK: $f"; done
+sh installer/tests/smoke.sh
 ```
 
-End-to-end: copy `lessons.koplugin/` to `koreader/plugins/`, open
+When available, also run `shellcheck` on the POSIX installer scripts and
+parse-check the PowerShell script:
+
+```bash
+shellcheck installer/install-macos.sh installer/install-linux.sh installer/package.sh installer/tests/smoke.sh
+pwsh -NoProfile -Command '$errors = $null; [System.Management.Automation.Language.Parser]::ParseFile("installer/install-windows.ps1", [ref]$null, [ref]$errors) > $null; if ($errors.Count) { $errors; exit 1 }'
+```
+
+The installers are native shell/PowerShell scripts and require no Python
+runtime. End-to-end: run the installer for the host platform against a
+mounted device, or copy `lessons.koplugin/` to `koreader/plugins/`, then open
 `examples/sample.epub` in KOReader.
 
 - After implementing a task, if a KOReader device is available and connected, deploy the updated `lessons.koplugin/` and relevant example EPUB to the device and perform end-to-end verification. If no device is available or connected, state that and run the available checks instead.

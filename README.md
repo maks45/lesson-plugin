@@ -41,6 +41,16 @@ lessons.koplugin/
     ├── statisticswidget.lua    # native weekly Statistics UI
     └── taskwidget.lua          # native task UI
 
+installer/
+├── README.md
+├── install-macos.sh
+├── install-linux.sh
+├── install-windows.ps1
+├── install-windows.cmd
+├── package.sh
+└── tests/
+    └── smoke.sh
+
 examples/
 ├── validate_book.py
 ├── build_sample.py
@@ -69,8 +79,54 @@ examples/
 
 ## Install
 
-Copy `lessons.koplugin/` to `koreader/plugins/`. Open an EPUB with lesson files
-under `OEBPS/lessons/`, then use the Lessons entry in KOReader's main menu.
+The console installers are the primary installation method and require no
+Python. Download the script for your platform from the
+[latest release](https://github.com/maks45/lesson-plugin/releases/latest):
+
+- macOS: [install-macos.sh](https://github.com/maks45/lesson-plugin/releases/latest/download/install-macos.sh)
+- Linux: [install-linux.sh](https://github.com/maks45/lesson-plugin/releases/latest/download/install-linux.sh)
+- Windows: [install-windows.cmd](https://github.com/maks45/lesson-plugin/releases/latest/download/install-windows.cmd) or [install-windows.ps1](https://github.com/maks45/lesson-plugin/releases/latest/download/install-windows.ps1)
+
+Run the script:
+
+```sh
+# macOS
+bash ~/Downloads/install-macos.sh
+
+# Linux
+bash ~/Downloads/install-linux.sh
+```
+
+On Windows, double-click `install-windows.cmd`, or run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install-windows.ps1
+```
+
+Connect and mount the device first. The installer lists the mounted devices,
+asks you to choose one, finds KOReader installations on it, and asks you to
+choose one when more than one is found. It then confirms the destination and
+installs `lessons.koplugin/` into `koreader/plugins/lessons.koplugin/`.
+
+If KOReader is not found on the selected device, the installer prints:
+
+> KOReader is not found on this device.
+
+Install KOReader first from
+[https://github.com/koreader/koreader](https://github.com/koreader/koreader),
+then run the installer again.
+
+An existing `lessons.koplugin` installation is kept unless you confirm
+replacement or pass `--force` (`-Force` on Windows). The installer never runs
+`sudo` and never ejects the device automatically. After installation, safely
+eject or unmount the device before disconnecting it.
+
+As a manual fallback, copy `lessons.koplugin/` to `koreader/plugins/`. Open an
+EPUB with lesson files under `OEBPS/lessons/`, then use the Lessons entry in
+KOReader's main menu.
+
+See `installer/README.md` for download, run, option, and troubleshooting
+details.
 
 ## Example
 
