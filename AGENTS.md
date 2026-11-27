@@ -68,6 +68,10 @@ lessons-plugin/
 ## Conventions
 
 - No comments unless requested.
+- No guessing allowed during coding. When an implementation approach is not
+  established by the codebase or available tooling, search the web for
+  authoritative documentation and real behavior before choosing an approach.
+  If nothing conclusive is found, ask the user before proceeding.
 - Preserve existing Lua style (4-space indent, `local` first).
 - Plugin reads lesson data from `OEBPS/lessons/` inside EPUB3 archives.
 - Supported link scheme: `lessons:task?id=<id>`.
