@@ -1,0 +1,250 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag and main ancestry
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          if ! printf '%s\n' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$'; then
+            echo "Unsupported version tag: $tag" >&2
+            exit 1
+          fi
+
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "Refusing release: $tag does not point to a commit on main." >&2
+            exit 1
+          fi
+
+          version="${tag#v}"
+          prerelease=false
+          case "$version" in
+            *-*) prerelease=true ;;
+          esac
+
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          printf 'prerelease=%s\n' "$prerelease" >> "$GITHUB_OUTPUT"
+          echo "Validated $tag at $GITHUB_SHA on main."
+
+      - name: Validate plugin and installer sources
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for required in \
+            installer/install-macos.sh \
+            installer/install-linux.sh \
+            installer/install-windows.ps1 \
+            installer/install-windows.cmd \
+            installer/package.sh \
+            installer/tests/smoke.sh \
+            lessons.koplugin/main.lua \
+            lessons.koplugin/_meta.lua \
+            lessons.koplugin/lib/lessonsformat.lua; do
+            if [ ! -f "$required" ]; then
+              echo "Missing required file: $required" >&2
+              exit 1
+            fi
+          done
+
+          if ! command -v luac5.1 >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y lua5.1
+          fi
+          find lessons.koplugin -type f -name '*.lua' -print0 | xargs -0 -r -n1 luac5.1 -p
+
+          sh -n \
+            installer/install-macos.sh \
+            installer/install-linux.sh \
+            installer/package.sh \
+            installer/tests/smoke.sh
+
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck -S error \
+              installer/install-macos.sh \
+              installer/install-linux.sh \
+              installer/package.sh \
+              installer/tests/smoke.sh
+          else
+            echo "shellcheck is not available; skipping shell lint."
+          fi
+
+          if command -v pwsh >/dev/null 2>&1; then
+            pwsh -NoProfile -Command '$errors = $null; [System.Management.Automation.Language.Parser]::ParseFile("installer/install-windows.ps1", [ref]$null, [ref]$errors) > $null; if ($errors.Count) { $errors; exit 1 }'
+          else
+            echo "pwsh is not available; skipping PowerShell parse check."
+          fi
+
+          sh installer/tests/smoke.sh
+
+      - name: Build release assets
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          sh installer/package.sh --version "$VERSION" --output dist
+
+          universal_zip="dist/lessons-plugin-$VERSION.zip"
+          tar_archive="dist/lessons.koplugin.tar.gz"
+          zip_archive="dist/lessons.koplugin.zip"
+
+          unzip -t "$universal_zip"
+          tar -tzf "$tar_archive" >/dev/null
+          unzip -t "$zip_archive"
+
+          list_members() {
+            case "$1" in
+              *.tar.gz) tar -tzf "$1" ;;
+              *.zip) unzip -Z1 "$1" ;;
+            esac
+          }
+
+          assert_member() {
+            archive=$1
+            member=$2
+            if ! list_members "$archive" | grep -Fx "$member" >/dev/null; then
+              echo "Missing $member in $archive" >&2
+              exit 1
+            fi
+          }
+
+          assert_member "$universal_zip" "lessons-plugin-$VERSION/VERSION"
+          assert_member "$universal_zip" "lessons-plugin-$VERSION/README.txt"
+          assert_member "$universal_zip" "lessons-plugin-$VERSION/install-macos.sh"
+          assert_member "$universal_zip" "lessons-plugin-$VERSION/install-linux.sh"
+          assert_member "$universal_zip" "lessons-plugin-$VERSION/install-windows.ps1"
+          assert_member "$universal_zip" "lessons-plugin-$VERSION/install-windows.cmd"
+          assert_member "$universal_zip" "lessons-plugin-$VERSION/lessons.koplugin/main.lua"
+          assert_member "$universal_zip" "lessons-plugin-$VERSION/lessons.koplugin/_meta.lua"
+          assert_member "$universal_zip" "lessons-plugin-$VERSION/lessons.koplugin/lib/lessonsformat.lua"
+
+          assert_member "$tar_archive" "lessons.koplugin/main.lua"
+          assert_member "$tar_archive" "lessons.koplugin/_meta.lua"
+          assert_member "$tar_archive" "lessons.koplugin/lib/lessonsformat.lua"
+
+          assert_member "$zip_archive" "lessons.koplugin/main.lua"
+          assert_member "$zip_archive" "lessons.koplugin/_meta.lua"
+          assert_member "$zip_archive" "lessons.koplugin/lib/lessonsformat.lua"
+
+          for archive in "$universal_zip" "$tar_archive" "$zip_archive"; do
+            if list_members "$archive" | grep -E '(__pycache__|\.pyc$|\.DS_Store$|\.epub$)' >/dev/null; then
+              echo "Junk file found in $archive" >&2
+              exit 1
+            fi
+          done
+
+          (
+            cd dist
+            sha256sum \
+              "lessons-plugin-$VERSION.zip" \
+              lessons.koplugin.tar.gz \
+              lessons.koplugin.zip > SHA256SUMS
+          )
+          cat dist/SHA256SUMS
+
+      - name: Prepare release notes
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          notes="$RUNNER_TEMP/release-notes.md"
+          zip_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/lessons-plugin-${VERSION}.zip"
+
+          cat > "$notes" <<EOF
+          KOReader plugin that adds interactive lessons to EPUB books.
+
+          ## Install
+
+          1. Download [lessons-plugin-${VERSION}.zip](${zip_url}).
+          2. Extract the archive.
+          3. Run the installer for your platform:
+             - macOS: \`bash install-macos.sh\`
+             - Linux: \`bash install-linux.sh\`
+             - Windows: double-click \`install-windows.cmd\`, or run
+               \`powershell -ExecutionPolicy Bypass -File .\\install-windows.ps1\`
+          4. Follow the prompts to select your mounted device and KOReader installation.
+
+          The standalone payload archives \`lessons.koplugin.tar.gz\` and
+          \`lessons.koplugin.zip\` are used by the installer auto-download.
+          Checksums for every asset are in \`SHA256SUMS\`.
+
+          If the installer prints \`KOReader is not found on this device.\`, install
+          KOReader first from https://github.com/koreader/koreader and run the
+          installer again.
+
+          An existing \`lessons.koplugin\` installation is kept unless you confirm
+          replacement or pass \`--force\` (\`-Force\` on Windows).
+
+          Safely eject or unmount the device before disconnecting it.
+          EOF
+
+          sed -i 's/^          //' "$notes"
+          cat "$notes"
+
+      - name: Create or update GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          notes="$RUNNER_TEMP/release-notes.md"
+          assets=(
+            "dist/lessons-plugin-${VERSION}.zip"
+            "dist/lessons.koplugin.tar.gz"
+            "dist/lessons.koplugin.zip"
+            "dist/SHA256SUMS"
+          )
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --clobber
+            if [ "$PRERELEASE" = "true" ]; then
+              gh release edit "$tag" \
+                --title "lessons.koplugin $tag" \
+                --notes-file "$notes" \
+                --prerelease
+            else
+              gh release edit "$tag" \
+                --title "lessons.koplugin $tag" \
+                --notes-file "$notes" \
+                --prerelease=false
+            fi
+          else
+            args=(
+              --verify-tag
+              --title "lessons.koplugin $tag"
+              --notes-file "$notes"
+            )
+            if [ "$PRERELEASE" = "true" ]; then
+              args+=(--prerelease)
+            fi
+            gh release create "$tag" "${args[@]}" "${assets[@]}"
+          fi

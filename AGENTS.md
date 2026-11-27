@@ -110,3 +110,5 @@ mounted device, or copy `lessons.koplugin/` to `koreader/plugins/`, then open
 
 - Plugin is published separately; keep it self-contained.
 - Do not commit generated `.epub` outputs.
+- The release workflow generates archives in `dist/` and publishes a GitHub
+  release on version tags; do not commit generated archives.

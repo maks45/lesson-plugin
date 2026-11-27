@@ -128,6 +128,20 @@ KOReader's main menu.
 See `installer/README.md` for download, run, option, and troubleshooting
 details.
 
+## Releases and downloads
+
+Every `vMAJOR.MINOR.PATCH` tag creates a GitHub release automatically. Download
+`lessons-plugin-<version>.zip`, extract it, and run the installer for the current
+OS, following the interactive prompts. The payload archives
+`lessons.koplugin.tar.gz` (POSIX) and `lessons.koplugin.zip` (Windows) are only
+needed for standalone installer auto-download.
+
+The latest release is always available at
+<https://github.com/maks45/lesson-plugin/releases/latest>.
+
+Keep the manual installation instructions as a fallback. Do not describe
+PyInstaller, Tkinter, `.app`, or `.exe` builds.
+
 ## Example
 
 `examples/sample.epub` is a ready-to-use EPUB with three JSON tasks. Rebuild it

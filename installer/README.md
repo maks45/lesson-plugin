@@ -256,3 +256,37 @@ Release checklist:
    `install-windows.cmd` as release downloads.
 
 Do not commit the generated archives; `dist/` is ignored by Git.
+
+## Release workflow
+
+Every `vMAJOR.MINOR.PATCH` tag pushed to `main` creates a GitHub release
+automatically. The release contains:
+
+- `lessons-plugin-<version>.zip` — universal archive with all platform
+  installers (`install-macos.sh`, `install-linux.sh`,
+  `install-windows.ps1`, `install-windows.cmd`) and the complete
+  `lessons.koplugin/` tree.
+- `lessons.koplugin.tar.gz` — payload for POSIX installer auto-download.
+- `lessons.koplugin.zip` — payload for Windows installer auto-download.
+- `SHA256SUMS` — checksums for the above assets.
+
+The workflow runs on `ubuntu-latest`, validates the tag commit is on `main`,
+builds the archives with `installer/package.sh`, and uses the `gh` CLI to
+create or update the release and upload assets. A single universal ZIP is
+published so a user can download one archive and install the plugin without
+cloning the repository.
+
+Payload asset names (`lessons.koplugin.tar.gz` and `lessons.koplugin.zip`)
+are a stable contract used by the standalone installer scripts and must not
+change without a coordinated installer update.
+
+Tags on feature branches do not create releases; the workflow verifies that the
+tagged commit is reachable from `main` before proceeding.
+
+Maintainer release steps:
+
+1. Merge the release workflow and packaging changes to `main`.
+2. Create and push an annotated version tag on `main` (e.g. `v1.2.3`).
+3. Wait for the Release workflow to complete.
+4. Verify the release assets and checksums on the GitHub release page.
+5. Optionally test a manual install from the downloaded ZIP.
