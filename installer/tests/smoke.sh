@@ -269,9 +269,9 @@ check_file "$device_dir/koreader/plugins/lessons.koplugin/main.lua" "tar.gz sour
 new_case
 make_source
 make_device
-mkdir -p "$case_dir/stage/sub"
-printf 'bad\n' > "$case_dir/stage/evil"
-(cd "$case_dir/stage" && tar -czf "$case_dir/bad.tar.gz" sub/../evil)
+mkdir -p "$case_dir/stage"
+printf 'bad\n' > "$case_dir/evil"
+(cd "$case_dir/stage" && tar -P -czf "$case_dir/bad.tar.gz" ../evil)
 run_installer sh "$installer_dir/install-macos.sh" --device "$device_dir" --source "$case_dir/bad.tar.gz" --yes
 check_status 5 "archive traversal rejected"
 check_contains 'unsafe entries' "archive traversal message"
