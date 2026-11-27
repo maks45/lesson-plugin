@@ -553,7 +553,7 @@ extract_archive() {
                 err "The archive is invalid or contains unsafe entries or symbolic links: $archive"
                 exit 5
             fi
-            if printf '%s\n' "$names" | grep -E '\.\./' >/dev/null 2>&1; then
+            if tar -tf "$archive" 2>/dev/null | grep -E '/\.\./' >/dev/null 2>&1; then
                 err "The archive is invalid or contains unsafe entries or symbolic links: $archive"
                 exit 5
             fi
@@ -567,7 +567,7 @@ extract_archive() {
                 err "The archive is invalid or contains unsafe entries or symbolic links: $archive"
                 exit 5
             fi
-            if printf '%s\n' "$names" | grep -E '\.\./' >/dev/null 2>&1; then
+            if tar -tf "$archive" 2>/dev/null | grep -E '/\.\./' >/dev/null 2>&1; then
                 err "The archive is invalid or contains unsafe entries or symbolic links: $archive"
                 exit 5
             fi
